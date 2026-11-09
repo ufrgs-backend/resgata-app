@@ -1,0 +1,7 @@
+# Credenciais e ambientes virtuais
+.env
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
