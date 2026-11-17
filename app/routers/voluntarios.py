@@ -1,33 +1,83 @@
-"""Disponibilidade de voluntários - RESPONSÁVEL: Pessoa B
-Siga o padrão de app/routers/usuarios.py. Crie o schema em app/schemas/voluntarios.py.
-"""
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.models import DisponibilidadeVoluntario, Usuario
+from app.schemas.voluntarios import VoluntarioCreate, VoluntarioOut, VoluntarioUpdate
 
 router = APIRouter(prefix="/voluntarios", tags=["Disponibilidade de voluntários"])
 
 
-@router.post("", response_model=UsuarioOut, status_code=status.HTTP_201_CREATED)
-def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db)):
-    if db.scalar(select(Usuario).where(Usuario.email == dados.email)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "E-mail já cadastrado")
+@router.post("", response_model=VoluntarioOut, status_code=status.HTTP_201_CREATED)
+def cadastrar_disponibilidade(dados: VoluntarioCreate, db: Session = Depends(get_db)):
+    usuario = db.get(Usuario, dados.usuario_id)
+    if not usuario:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado")
+    if usuario.tipo_perfil != "voluntario":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Usuário não é do tipo voluntário")
 
-    usuario = Usuario(
-        **dados.model_dump(exclude={"senha"}),
-        senha_hash=gerar_hash_senha(dados.senha),
-    )
-    db.add(usuario)
+    disponibilidade = DisponibilidadeVoluntario(**dados.model_dump())
+    db.add(disponibilidade)
     db.commit()
-    db.refresh(usuario)
-    return usuario
+    db.refresh(disponibilidade)
+    return disponibilidade
 
 
-# TODO (Pessoa B):
-#   POST   /voluntarios             cadastrar disponibilidade (usuario tipo voluntario)
-#   GET    /voluntarios             filtros ?tipo_ajuda=&regiao=&status=
-#   PATCH  /voluntarios/{id}        mudar status_disponibilidade
-#   DELETE /voluntarios/{id}
+@router.get("", response_model=list[VoluntarioOut])
+def listar_disponibilidades(
+    tipo_ajuda: str | None = None,
+    regiao: str | None = None,
+    status_disponibilidade: str | None = None,
+    skip: int = 0,
+    limit: int = 50,
+    db: Session = Depends(get_db),
+):
+    consulta = (
+        select(DisponibilidadeVoluntario)
+        .order_by(DisponibilidadeVoluntario.id)
+        .offset(skip)
+        .limit(limit)
+    )
+    if tipo_ajuda:
+        consulta = consulta.where(DisponibilidadeVoluntario.tipo_ajuda == tipo_ajuda)
+    if regiao:
+        consulta = consulta.where(DisponibilidadeVoluntario.regiao_atuacao == regiao)
+    if status_disponibilidade:
+        consulta = consulta.where(
+            DisponibilidadeVoluntario.status_disponibilidade == status_disponibilidade
+        )
+    return db.scalars(consulta).all()
 
 
-@router.get("")
-def listar(db: Session = Depends(get_db)):
-    # Substituir pela implementação real
-    return []
+@router.get("/{voluntario_id}", response_model=VoluntarioOut)
+def obter_disponibilidade(voluntario_id: int, db: Session = Depends(get_db)):
+    disponibilidade = db.get(DisponibilidadeVoluntario, voluntario_id)
+    if not disponibilidade:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Disponibilidade não encontrada")
+    return disponibilidade
+
+
+@router.patch("/{voluntario_id}", response_model=VoluntarioOut)
+def atualizar_disponibilidade(
+    voluntario_id: int, dados: VoluntarioUpdate, db: Session = Depends(get_db)
+):
+    disponibilidade = db.get(DisponibilidadeVoluntario, voluntario_id)
+    if not disponibilidade:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Disponibilidade não encontrada")
+    for campo, valor in dados.model_dump(exclude_unset=True).items():
+        setattr(disponibilidade, campo, valor)
+    db.commit()
+    db.refresh(disponibilidade)
+    return disponibilidade
+
+
+@router.delete("/{voluntario_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remover_disponibilidade(voluntario_id: int, db: Session = Depends(get_db)):
+    disponibilidade = db.get(DisponibilidadeVoluntario, voluntario_id)
+    if not disponibilidade:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Disponibilidade não encontrada")
+    db.delete(disponibilidade)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
