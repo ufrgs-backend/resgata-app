@@ -59,3 +59,12 @@ def atualizar_usuario(usuario_id: int, dados: UsuarioUpdate, db: Session = Depen
     db.commit()
     db.refresh(usuario)
     return usuario
+
+
+@router.delete("/{usuario_id}", status_code=status.HTTP_204_NO_CONTENT)
+def deletar_usuario(usuario_id: int, db: Session = Depends(get_db)):
+    usuario = db.get(Usuario, usuario_id)
+    if not usuario:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado")
+    db.delete(usuario)
+    db.commit()
