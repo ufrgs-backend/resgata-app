@@ -45,7 +45,9 @@ class AnimalCreate(BaseModel):
     castrado: bool = False
     descricao: str | None = None
     fotos: list[str] = Field(
-        min_length=1, description="Lista de URLs de fotos. Mínimo 1 foto obrigatória."
+        min_length=1,
+        max_length=10,
+        description="Lista de URLs de fotos. Mínimo 1 e máximo 10 fotos.",
     )
 
 
@@ -61,7 +63,11 @@ class AnimalUpdate(BaseModel):
     vacinado: bool | None = None
     castrado: bool | None = None
     descricao: str | None = None
-    fotos: list[str] | None = None  # Permite substituir a galeria inteira se enviado
+    fotos: list[str] | None = Field(
+        default=None,
+        max_length=10,
+        description="Substitui a galeria inteira (máximo 10 fotos).",
+    )  # Substitui a galeria inteira (máximo 10 fotos).
 
 
 class AnimalOut(BaseModel):
