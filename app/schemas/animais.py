@@ -65,9 +65,10 @@ class AnimalUpdate(BaseModel):
     descricao: str | None = None
     fotos: list[str] | None = Field(
         default=None,
+        min_length=1,
         max_length=10,
-        description="Substitui a galeria inteira (máximo 10 fotos).",
-    )  # Substitui a galeria inteira (máximo 10 fotos).
+        description="Substitui a galeria inteira (máximo 10 fotos)."
+    )
 
 
 class AnimalOut(BaseModel):
