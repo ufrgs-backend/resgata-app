@@ -1,7 +1,7 @@
 """Campanhas de doação - RESPONSÁVEL: Pessoa B
 Siga o padrão de app/routers/usuarios.py. Crie o schema em app/schemas/campanhas.py.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -62,6 +62,16 @@ def atualizar_campanha(campanha_id: int, dados: CampanhaUpdate, db: Session = De
     db.commit()
     db.refresh(campanha)
     return campanha
+
+
+@router.delete("/{campanha_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remover_campanha(campanha_id: int, db: Session = Depends(get_db)):
+    campanha = db.get(CampanhaDoacao, campanha_id)
+    if not campanha:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Campanha não encontrada")
+    db.delete(campanha)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/{campanha_id}/itens", response_model=ItemCampanhaOut, status_code=status.HTTP_201_CREATED)
