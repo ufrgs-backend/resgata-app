@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.database import get_db
 from app.models import Animal, FotoAnimal, Usuario
@@ -53,7 +53,13 @@ def listar_animais(
     db: Session = Depends(get_db),
 ):
     """Lista animais com paginação e filtros opcionais."""
-    consulta = select(Animal).order_by(Animal.id).offset(skip).limit(limit)
+    consulta = (
+        select(Animal)
+        .options(selectinload(Animal.fotos))
+        .order_by(Animal.id)
+        .offset(skip)
+        .limit(limit)
+    )
 
     if especie:
         consulta = consulta.where(Animal.especie == especie)
@@ -68,7 +74,7 @@ def listar_animais(
 @router.get("/{animal_id}", response_model=AnimalOut)
 def obter_animal(animal_id: int, db: Session = Depends(get_db)):
     """Retorna os detalhes de um animal específico por ID."""
-    animal = db.get(Animal, animal_id)
+    animal = db.get(Animal, animal_id, options=[selectinload(Animal.fotos)])
     if not animal:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
