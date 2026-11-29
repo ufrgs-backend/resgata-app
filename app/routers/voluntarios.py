@@ -3,15 +3,28 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.auth import exigir_perfis, get_current_user
 from app.core.database import get_db
 from app.models import DisponibilidadeVoluntario, Usuario
 from app.schemas.voluntarios import VoluntarioCreate, VoluntarioOut, VoluntarioUpdate
 
-router = APIRouter(prefix="/voluntarios", tags=["Disponibilidade de voluntários"])
+router = APIRouter(
+    prefix="/voluntarios",
+    tags=["Disponibilidade de voluntários"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("", response_model=VoluntarioOut, status_code=status.HTTP_201_CREATED)
-def cadastrar_disponibilidade(dados: VoluntarioCreate, db: Session = Depends(get_db)):
+def cadastrar_disponibilidade(
+    dados: VoluntarioCreate,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(exigir_perfis("voluntario")),
+):
+    if dados.usuario_id != usuario_atual.id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "usuario_id deve ser o do usuário autenticado"
+        )
     usuario = db.get(Usuario, dados.usuario_id)
     if not usuario:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado")

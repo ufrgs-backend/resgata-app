@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.routers import adocao, animais, campanhas, ocorrencias, tarefas, usuarios, voluntarios
+from app.routers import adocao, animais, auth, campanhas, ocorrencias, tarefas, usuarios, voluntarios
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -12,7 +12,8 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Base / Pessoa A e B juntos
+# Autenticação (login) / Base / Pessoa A e B juntos
+app.include_router(auth.router)
 app.include_router(usuarios.router)
 # Pessoa A
 app.include_router(animais.router)

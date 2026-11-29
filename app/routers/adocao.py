@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.auth import exigir_perfis, get_current_user
 from app.core.database import get_db
 from app.models import Animal, AnuncioAdocao, Usuario
 from app.schemas.adocao import (
@@ -13,11 +14,23 @@ from app.schemas.adocao import (
     AnuncioAdocaoUpdate,
 )
 
-router = APIRouter(prefix="/adocao", tags=["Anúncios de adoção"])
+router = APIRouter(
+    prefix="/adocao",
+    tags=["Anúncios de adoção"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("", response_model=AnuncioAdocaoOut, status_code=status.HTTP_201_CREATED)
-def publicar_anuncio(dados: AnuncioAdocaoCreate, db: Session = Depends(get_db)):
+def publicar_anuncio(
+    dados: AnuncioAdocaoCreate,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(exigir_perfis("ong")),
+):
+    if dados.responsavel_id != usuario_atual.id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "responsavel_id deve ser o do usuário autenticado"
+        )
     responsavel = db.get(Usuario, dados.responsavel_id)
     if not responsavel:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Responsável não encontrado")
