@@ -49,3 +49,29 @@ def client(db_session):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def criar_usuario(client):
+    """Fábrica de usuários para os testes que precisam de um usuário existente
+    (animais, campanhas, voluntários, ...). Cada chamada usa um e-mail novo.
+
+    Uso: usuario = criar_usuario()                      # perfil "comum"
+         voluntario = criar_usuario(tipo_perfil="voluntario")
+    """
+    contador = {"n": 0}
+
+    def _criar(tipo_perfil="comum", **extra):
+        contador["n"] += 1
+        payload = {
+            "nome": f"Usuario {contador['n']}",
+            "email": f"usuario{contador['n']}@teste.com",
+            "senha": "senha123",
+            "tipo_perfil": tipo_perfil,
+            **extra,
+        }
+        resposta = client.post("/usuarios", json=payload)
+        assert resposta.status_code == 201, resposta.text
+        return resposta.json()
+
+    return _criar
