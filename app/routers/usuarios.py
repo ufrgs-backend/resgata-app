@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.core.security import gerar_hash_senha
 from app.models import Usuario
@@ -15,6 +16,7 @@ router = APIRouter(prefix="/usuarios", tags=["Usuários"])
 
 @router.post("", response_model=UsuarioOut, status_code=status.HTTP_201_CREATED)
 def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db)):
+    """Cadastro público: não exige login (é como o usuário entra no sistema)."""
     if db.scalar(select(Usuario).where(Usuario.email == dados.email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "E-mail já cadastrado")
 
@@ -28,7 +30,7 @@ def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db)):
     return usuario
 
 
-@router.get("", response_model=list[UsuarioOut])
+@router.get("", response_model=list[UsuarioOut], dependencies=[Depends(get_current_user)])
 def listar_usuarios(
     tipo_perfil: str | None = None,
     skip: int = 0,
@@ -41,7 +43,7 @@ def listar_usuarios(
     return db.scalars(consulta).all()
 
 
-@router.get("/{usuario_id}", response_model=UsuarioOut)
+@router.get("/{usuario_id}", response_model=UsuarioOut, dependencies=[Depends(get_current_user)])
 def obter_usuario(usuario_id: int, db: Session = Depends(get_db)):
     usuario = db.get(Usuario, usuario_id)
     if not usuario:
@@ -49,7 +51,7 @@ def obter_usuario(usuario_id: int, db: Session = Depends(get_db)):
     return usuario
 
 
-@router.patch("/{usuario_id}", response_model=UsuarioOut)
+@router.patch("/{usuario_id}", response_model=UsuarioOut, dependencies=[Depends(get_current_user)])
 def atualizar_usuario(usuario_id: int, dados: UsuarioUpdate, db: Session = Depends(get_db)):
     usuario = db.get(Usuario, usuario_id)
     if not usuario:
@@ -61,7 +63,7 @@ def atualizar_usuario(usuario_id: int, dados: UsuarioUpdate, db: Session = Depen
     return usuario
 
 
-@router.delete("/{usuario_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{usuario_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(get_current_user)])
 def deletar_usuario(usuario_id: int, db: Session = Depends(get_db)):
     usuario = db.get(Usuario, usuario_id)
     if not usuario:

@@ -7,5 +7,9 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+psycopg://resgata:resgata@localhost:5432/resgata"
     APP_NAME: str = "RESGATA API"
 
+    SECRET_KEY: str
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
 
 settings = Settings()

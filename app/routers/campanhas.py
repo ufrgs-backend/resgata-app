@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.models.campanha import CampanhaDoacao, ItemCampanha
 from app.schemas.campanhas import (
@@ -16,7 +17,11 @@ from app.schemas.campanhas import (
     ItemCampanhaUpdate,
 )
 
-router = APIRouter(prefix="/campanhas", tags=["Campanhas de doação"])
+router = APIRouter(
+    prefix="/campanhas",
+    tags=["Campanhas de doação"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("", response_model=CampanhaOut, status_code=status.HTTP_201_CREATED)
