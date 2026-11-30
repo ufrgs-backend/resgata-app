@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.models import Animal, FotoAnimal, Usuario
 from app.schemas.animais import (
@@ -15,18 +16,26 @@ from app.schemas.animais import (
     FotoUpdate,
 )
 
-router = APIRouter(prefix="/animais", tags=["Animais"])
+router = APIRouter(
+    prefix="/animais",
+    tags=["Animais"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 # --- ROTAS PRINCIPAIS DE ANIMAIS ---
 @router.post("", response_model=AnimalOut, status_code=status.HTTP_201_CREATED)
-def criar_animal(dados: AnimalCreate, db: Session = Depends(get_db)):
+def criar_animal(
+    dados: AnimalCreate,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
     """Cadastra um animal e salva suas fotos no mesmo envio."""
-    # Valida se o usuário informado existe
-    if not db.get(Usuario, dados.usuario_id):
+    # O responsável pelo animal é sempre quem está autenticado, nunca um id arbitrário do corpo
+    if dados.usuario_id != usuario_atual.id:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Usuário responsável não encontrado",
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="usuario_id deve ser o do usuário autenticado",
         )
 
     # Separa as fotos dos dados do animal

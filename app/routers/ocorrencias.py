@@ -4,9 +4,14 @@ Siga o padrão de app/routers/usuarios.py. Crie o schema em app/schemas/ocorrenc
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.database import get_db
 
-router = APIRouter(prefix="/ocorrencias", tags=["Ocorrências (perdido/encontrado/resgate)"])
+router = APIRouter(
+    prefix="/ocorrencias",
+    tags=["Ocorrências (perdido/encontrado/resgate)"],
+    dependencies=[Depends(get_current_user)],
+)
 
 # TODO (Pessoa A):
 #   POST   /ocorrencias             cadastrar pet perdido/encontrado/resgate  <-- ENTREGA ESSENCIAL
