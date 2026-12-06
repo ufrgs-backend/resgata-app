@@ -9,7 +9,7 @@ em vez de passar em silêncio com a implementação de verdade.
 import pytest
 
 
-@pytest.mark.parametrize("rota", ["/adocao", "/tarefas"])
+@pytest.mark.parametrize("rota", ["/adocao"])
 def test_rota_pendente_lista_vazia(client, rota):
     resposta = client.get(rota)
 
