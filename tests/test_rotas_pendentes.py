@@ -5,10 +5,11 @@ Objetivo destes testes: travar o contrato atual, para que, quando alguém
 implementar a rota de verdade, o teste quebre e force a atualização aqui -
 em vez de passar em silêncio com a implementação de verdade.
 """
+
 import pytest
 
 
-@pytest.mark.parametrize("rota", ["/adocao", "/ocorrencias", "/tarefas"])
+@pytest.mark.parametrize("rota", ["/adocao", "/tarefas"])
 def test_rota_pendente_lista_vazia(client, rota):
     resposta = client.get(rota)
 
