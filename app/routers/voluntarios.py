@@ -72,13 +72,26 @@ def obter_disponibilidade(voluntario_id: int, db: Session = Depends(get_db)):
     return disponibilidade
 
 
+def _verificar_titularidade(disponibilidade: DisponibilidadeVoluntario, usuario_atual: Usuario) -> None:
+    """Só o próprio voluntário (ou um usuário 'ong', como moderador) pode alterar a disponibilidade."""
+    if disponibilidade.usuario_id != usuario_atual.id and usuario_atual.tipo_perfil != "ong":
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Apenas o próprio voluntário pode alterar esta disponibilidade",
+        )
+
+
 @router.patch("/{voluntario_id}", response_model=VoluntarioOut)
 def atualizar_disponibilidade(
-    voluntario_id: int, dados: VoluntarioUpdate, db: Session = Depends(get_db)
+    voluntario_id: int,
+    dados: VoluntarioUpdate,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
 ):
     disponibilidade = db.get(DisponibilidadeVoluntario, voluntario_id)
     if not disponibilidade:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Disponibilidade não encontrada")
+    _verificar_titularidade(disponibilidade, usuario_atual)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
         setattr(disponibilidade, campo, valor)
     db.commit()
@@ -87,10 +100,15 @@ def atualizar_disponibilidade(
 
 
 @router.delete("/{voluntario_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remover_disponibilidade(voluntario_id: int, db: Session = Depends(get_db)):
+def remover_disponibilidade(
+    voluntario_id: int,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
     disponibilidade = db.get(DisponibilidadeVoluntario, voluntario_id)
     if not disponibilidade:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Disponibilidade não encontrada")
+    _verificar_titularidade(disponibilidade, usuario_atual)
     db.delete(disponibilidade)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -12,7 +12,6 @@ app = FastAPI(
     version="0.1.0",
 )
 
-# Autenticação (login) / Base / Pessoa A e B juntos
 app.include_router(auth.router)
 app.include_router(usuarios.router)
 # Pessoa A
