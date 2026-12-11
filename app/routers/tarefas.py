@@ -24,6 +24,27 @@ router = APIRouter(
 )
 
 
+def _verificar_titularidade(tarefa: Tarefa, usuario_atual: Usuario, db: Session) -> None:
+    """Pode alterar a tarefa: o responsável por ela, quem é dono da ocorrência ou do
+    animal vinculado, ou um usuário 'ong' (como moderador)."""
+    if usuario_atual.tipo_perfil == "ong":
+        return
+    if tarefa.responsavel_id == usuario_atual.id:
+        return
+    if tarefa.ocorrencia_id:
+        ocorrencia = db.get(Ocorrencia, tarefa.ocorrencia_id)
+        if ocorrencia and ocorrencia.usuario_id == usuario_atual.id:
+            return
+    if tarefa.animal_id:
+        animal = db.get(Animal, tarefa.animal_id)
+        if animal and animal.usuario_id == usuario_atual.id:
+            return
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Apenas o responsável pela tarefa ou pelo caso/animal vinculado pode alterá-la",
+    )
+
+
 @router.post("", response_model=TarefaOut, status_code=status.HTTP_201_CREATED)
 def criar_tarefa(dados: TarefaCreate, db: Session = Depends(get_db)):
     """Cadastra uma tarefa de cuidado.
@@ -125,6 +146,7 @@ def atualizar_tarefa(
     tarefa_id: int,
     dados: TarefaUpdate,
     db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
 ):
     """Atualiza campos da tarefa, como responsável, prioridade, prazo ou status (ex: concluida)."""
     tarefa = db.get(Tarefa, tarefa_id)
@@ -135,6 +157,16 @@ def atualizar_tarefa(
         )
 
     dados_dict = dados.model_dump(exclude_unset=True)
+
+    # Exceção: tarefa ainda sem responsável, e o próprio usuário está se
+    # atribuindo a ela ("pegar" uma tarefa em aberto) — libera mesmo sem
+    # vínculo prévio com a ocorrência/animal.
+    autoatribuicao = (
+        tarefa.responsavel_id is None
+        and dados_dict.get("responsavel_id") == usuario_atual.id
+    )
+    if not autoatribuicao:
+        _verificar_titularidade(tarefa, usuario_atual, db)
 
     # Validações de integridade referencial caso alteradas
     if "ocorrencia_id" in dados_dict and dados_dict["ocorrencia_id"] is not None:
@@ -176,7 +208,11 @@ def atualizar_tarefa(
 
 
 @router.delete("/{tarefa_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remover_tarefa(tarefa_id: int, db: Session = Depends(get_db)):
+def remover_tarefa(
+    tarefa_id: int,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
     """Exclui uma tarefa de cuidado do sistema."""
     tarefa = db.get(Tarefa, tarefa_id)
     if not tarefa:
@@ -184,6 +220,7 @@ def remover_tarefa(tarefa_id: int, db: Session = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Tarefa não encontrada",
         )
+    _verificar_titularidade(tarefa, usuario_atual, db)
 
     db.delete(tarefa)
     db.commit()

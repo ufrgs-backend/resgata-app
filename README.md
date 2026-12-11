@@ -73,7 +73,12 @@ Crie um arquivo `.env` na raiz do projeto com, no mínimo:
 ```env
 DATABASE_URL=postgresql+psycopg://resgata:resgata@localhost:5432/resgata
 APP_NAME=RESGATA API
+SECRET_KEY=troque-por-uma-chave-secreta-aleatoria
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
 ```
+
+`SECRET_KEY` é obrigatória (usada para assinar os tokens JWT) — a aplicação não sobe sem ela. `ALGORITHM` e `ACCESS_TOKEN_EXPIRE_MINUTES` são opcionais e já têm os valores acima como padrão.
 
 Alternativa com banco de dados local via Docker:
 
@@ -144,20 +149,27 @@ python -m pytest tests/ -x
 | Arquivo | O que testa |
 |---|---|
 | `tests/test_usuarios.py` | CRUD de usuários, e-mail duplicado, validação de senha |
-| `tests/test_animais.py` | CRUD de animais, validação de espécie/fotos, gestão de fotos (adicionar/substituir/remover) |
-| `tests/test_campanhas.py` | CRUD de campanhas de doação e itens da campanha |
-| `tests/test_voluntarios.py` | CRUD de disponibilidade de voluntários e regra "usuário precisa ser voluntário" |
+| `tests/test_animais.py` | Autenticação, CRUD de animais, validação de espécie/fotos, gestão de fotos (adicionar/substituir/remover) |
+| `tests/test_ocorrencias.py` | Autenticação, titularidade, filtro "meus casos", máquina de estados, busca por raio e soft delete |
+| `tests/test_tarefas.py` | Vínculo obrigatório (ocorrência e/ou animal), titularidade, filtros, atualização e remoção |
+| `tests/test_adocao.py` | Autenticação, perfil `ong`, titularidade, máquina de estados e soft delete dos anúncios |
+| `tests/test_campanhas.py` | CRUD de campanhas de doação, itens da campanha, titularidade e máquina de estados |
+| `tests/test_voluntarios.py` | CRUD de disponibilidade de voluntários, perfil `voluntario` e titularidade |
 | `tests/test_security.py` | Hash e verificação de senha (unitário, sem banco) |
 | `tests/test_health.py` | Endpoint `/health` |
-| `tests/test_rotas_pendentes.py` | Contrato atual das rotas ainda não implementadas (`/adocao`, `/ocorrencias`, `/tarefas`) |
 
-A fixture `criar_usuario` (em `tests/conftest.py`) cria usuários de teste via API e é reutilizada pelos testes que precisam de um usuário existente (animais, campanhas, voluntários).
+A fixture `criar_usuario` (em `tests/conftest.py`) cria usuários de teste via API. Como quase todas as rotas exigem token JWT, cada arquivo de teste tem uma função local `_auth_headers(client, email, senha)` que faz login e devolve o header `Authorization: Bearer <token>` a ser enviado nas chamadas.
 
 ---
 
 ## 🎯 Próximos Passos do MVP
 
-* [ ] Implementar rotas de `/ocorrencias` (perdido/encontrado/resgate)
-* [ ] Implementar rotas de `/tarefas` de cuidado
-* [ ] Implementar rotas de `/adocao` (anúncios de adoção)
-* [ ] Adicionar autenticação via JWT
+* [x] Autenticação via JWT
+* [x] Rotas de `/ocorrencias` (perdido/encontrado/resgate)
+* [x] Rotas de `/tarefas` de cuidado
+* [x] Rotas de `/adocao` (anúncios de adoção)
+* [ ] Modelar a entidade "participação em resgate" (quem assumiu um caso de resgate)
+* [ ] Moderação de denúncias e campanhas potencialmente fraudulentas
+* [ ] Pipeline de CI (ex.: GitHub Actions rodando `pytest` a cada push/PR)
+
+> Mais detalhes técnicos, decisões de arquitetura e pendências de autorização em [DOCUMENTACAO_TECNICA.md](DOCUMENTACAO_TECNICA.md).

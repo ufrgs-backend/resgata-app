@@ -275,6 +275,73 @@ def test_atualizar_tarefa_pelo_responsavel_designado(client, criar_usuario):
     assert resposta.json()["status"] == "concluida"
 
 
+def test_voluntario_pode_se_autoatribuir_a_tarefa_em_aberto(client, criar_usuario):
+    dono = criar_usuario()
+    voluntario = criar_usuario(tipo_perfil="voluntario")
+    headers_dono = _auth_headers(client, dono["email"])
+    headers_voluntario = _auth_headers(client, voluntario["email"])
+    res_oco = client.post(
+        "/ocorrencias",
+        json={
+            "usuario_id": dono["id"],
+            "tipo": "resgate",
+            "localizacao_texto": "Porto Alegre - RS",
+        },
+        headers=headers_dono,
+    )
+    oco_id = res_oco.json()["id"]
+    criada = client.post(
+        "/tarefas",
+        json=_dados_tarefa(titulo="Tarefa em aberto", ocorrencia_id=oco_id),
+        headers=headers_dono,
+    ).json()
+    assert criada["responsavel_id"] is None
+
+    # O voluntário não tem nenhum vínculo prévio com a ocorrência, mas pode
+    # "pegar" a tarefa porque ela ainda não tem responsável.
+    resposta = client.patch(
+        f"/tarefas/{criada['id']}",
+        json={"responsavel_id": voluntario["id"]},
+        headers=headers_voluntario,
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.json()["responsavel_id"] == voluntario["id"]
+
+
+def test_autoatribuicao_nao_funciona_se_tarefa_ja_tem_responsavel(client, criar_usuario):
+    dono = criar_usuario()
+    responsavel = criar_usuario(tipo_perfil="voluntario")
+    outro_voluntario = criar_usuario(tipo_perfil="voluntario")
+    headers_dono = _auth_headers(client, dono["email"])
+    headers_outro = _auth_headers(client, outro_voluntario["email"])
+    res_oco = client.post(
+        "/ocorrencias",
+        json={
+            "usuario_id": dono["id"],
+            "tipo": "resgate",
+            "localizacao_texto": "Porto Alegre - RS",
+        },
+        headers=headers_dono,
+    )
+    oco_id = res_oco.json()["id"]
+    criada = client.post(
+        "/tarefas",
+        json=_dados_tarefa(
+            titulo="Já tem responsável", ocorrencia_id=oco_id, responsavel_id=responsavel["id"]
+        ),
+        headers=headers_dono,
+    ).json()
+
+    resposta = client.patch(
+        f"/tarefas/{criada['id']}",
+        json={"responsavel_id": outro_voluntario["id"]},
+        headers=headers_outro,
+    )
+
+    assert resposta.status_code == 403
+
+
 def test_remover_tarefa_de_outro_usuario_retorna_403(client, criar_usuario):
     dono = criar_usuario()
     outro = criar_usuario()

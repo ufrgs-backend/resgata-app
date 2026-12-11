@@ -74,16 +74,38 @@ def obter_anuncio(anuncio_id: int, db: Session = Depends(get_db)):
         .where(AnuncioAdocao.id == anuncio_id)
         .options(selectinload(AnuncioAdocao.animal).selectinload(Animal.fotos))
     )
-    if not anuncio:
+    if not anuncio or anuncio.status == "cancelado":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Anúncio não encontrado")
     return anuncio
 
 
+TRANSOES_VALIDAS_ADOCAO: dict[str, list[str]] = {
+    "disponivel": ["adotado", "cancelado"],
+    "adotado": ["cancelado"],
+    "cancelado": [],
+}
+
+
+def _verificar_titularidade(anuncio: AnuncioAdocao, usuario_atual: Usuario) -> None:
+    """Só a ong responsável pelo anúncio (ou outra 'ong', como moderadora) pode alterá-lo."""
+    if anuncio.responsavel_id != usuario_atual.id and usuario_atual.tipo_perfil != "ong":
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Apenas a ong responsável pode alterar este anúncio",
+        )
+
+
 @router.patch("/{anuncio_id}", response_model=AnuncioAdocaoOut)
-def atualizar_anuncio(anuncio_id: int, dados: AnuncioAdocaoUpdate, db: Session = Depends(get_db)):
+def atualizar_anuncio(
+    anuncio_id: int,
+    dados: AnuncioAdocaoUpdate,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
     anuncio = db.get(AnuncioAdocao, anuncio_id)
     if not anuncio:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Anúncio não encontrado")
+    _verificar_titularidade(anuncio, usuario_atual)
     for campo, valor in dados.model_dump(exclude_unset=True).items():
         setattr(anuncio, campo, valor)
     db.commit()
@@ -92,12 +114,26 @@ def atualizar_anuncio(anuncio_id: int, dados: AnuncioAdocaoUpdate, db: Session =
 
 
 @router.patch("/{anuncio_id}/status", response_model=AnuncioAdocaoOut)
-def atualizar_status(anuncio_id: int, dados: AnuncioAdocaoStatusUpdate, db: Session = Depends(get_db)):
+def atualizar_status(
+    anuncio_id: int,
+    dados: AnuncioAdocaoStatusUpdate,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
     anuncio = db.get(AnuncioAdocao, anuncio_id)
     if not anuncio:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Anúncio não encontrado")
+    _verificar_titularidade(anuncio, usuario_atual)
     if dados.status not in ("disponivel", "adotado", "cancelado"):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Status deve ser 'disponivel', 'adotado' ou 'cancelado'")
+    status_atual = anuncio.status
+    if dados.status != status_atual:
+        permitidos = TRANSOES_VALIDAS_ADOCAO.get(status_atual, [])
+        if dados.status not in permitidos:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"Transição de status inválida: de '{status_atual}' para '{dados.status}'. Transições permitidas: {permitidos}.",
+            )
     anuncio.status = dados.status
     db.commit()
     db.refresh(anuncio)
@@ -105,10 +141,15 @@ def atualizar_status(anuncio_id: int, dados: AnuncioAdocaoStatusUpdate, db: Sess
 
 
 @router.delete("/{anuncio_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remover_anuncio(anuncio_id: int, db: Session = Depends(get_db)):
+def remover_anuncio(
+    anuncio_id: int,
+    db: Session = Depends(get_db),
+    usuario_atual: Usuario = Depends(get_current_user),
+):
     anuncio = db.get(AnuncioAdocao, anuncio_id)
     if not anuncio or anuncio.status == "cancelado":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Anúncio não encontrado")
+    _verificar_titularidade(anuncio, usuario_atual)
     anuncio.status = "cancelado"
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
