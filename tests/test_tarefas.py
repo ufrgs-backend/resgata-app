@@ -215,6 +215,92 @@ def test_atualizar_e_concluir_tarefa(client, criar_usuario):
     assert res_patch.json()["descricao"] == "Procedimento finalizado com sucesso"
 
 
+def test_atualizar_tarefa_de_outro_usuario_retorna_403(client, criar_usuario):
+    dono = criar_usuario()
+    outro = criar_usuario()
+    headers_dono = _auth_headers(client, dono["email"])
+    headers_outro = _auth_headers(client, outro["email"])
+    res_oco = client.post(
+        "/ocorrencias",
+        json={
+            "usuario_id": dono["id"],
+            "tipo": "resgate",
+            "localizacao_texto": "Porto Alegre - RS",
+        },
+        headers=headers_dono,
+    )
+    oco_id = res_oco.json()["id"]
+    criada = client.post(
+        "/tarefas",
+        json=_dados_tarefa(titulo="Tarefa do dono", ocorrencia_id=oco_id),
+        headers=headers_dono,
+    ).json()
+
+    resposta = client.patch(
+        f"/tarefas/{criada['id']}", json={"status": "concluida"}, headers=headers_outro
+    )
+
+    assert resposta.status_code == 403
+
+
+def test_atualizar_tarefa_pelo_responsavel_designado(client, criar_usuario):
+    dono = criar_usuario()
+    responsavel = criar_usuario(tipo_perfil="voluntario")
+    headers_dono = _auth_headers(client, dono["email"])
+    headers_responsavel = _auth_headers(client, responsavel["email"])
+    res_oco = client.post(
+        "/ocorrencias",
+        json={
+            "usuario_id": dono["id"],
+            "tipo": "resgate",
+            "localizacao_texto": "Porto Alegre - RS",
+        },
+        headers=headers_dono,
+    )
+    oco_id = res_oco.json()["id"]
+    criada = client.post(
+        "/tarefas",
+        json=_dados_tarefa(
+            titulo="Tarefa com responsável", ocorrencia_id=oco_id, responsavel_id=responsavel["id"]
+        ),
+        headers=headers_dono,
+    ).json()
+
+    # Mesmo não sendo o autor da ocorrência, o responsável designado pode concluir a tarefa
+    resposta = client.patch(
+        f"/tarefas/{criada['id']}", json={"status": "concluida"}, headers=headers_responsavel
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.json()["status"] == "concluida"
+
+
+def test_remover_tarefa_de_outro_usuario_retorna_403(client, criar_usuario):
+    dono = criar_usuario()
+    outro = criar_usuario()
+    headers_dono = _auth_headers(client, dono["email"])
+    headers_outro = _auth_headers(client, outro["email"])
+    res_oco = client.post(
+        "/ocorrencias",
+        json={
+            "usuario_id": dono["id"],
+            "tipo": "resgate",
+            "localizacao_texto": "Porto Alegre - RS",
+        },
+        headers=headers_dono,
+    )
+    oco_id = res_oco.json()["id"]
+    criada = client.post(
+        "/tarefas",
+        json=_dados_tarefa(titulo="Tarefa do dono", ocorrencia_id=oco_id),
+        headers=headers_dono,
+    ).json()
+
+    resposta = client.delete(f"/tarefas/{criada['id']}", headers=headers_outro)
+
+    assert resposta.status_code == 403
+
+
 def test_remover_tarefa_sucesso(client, criar_usuario):
     usuario = criar_usuario()
     headers = _auth_headers(client, usuario["email"])
