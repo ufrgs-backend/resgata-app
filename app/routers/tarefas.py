@@ -58,11 +58,14 @@ def criar_tarefa(dados: TarefaCreate, db: Session = Depends(get_db)):
         )
 
     # 2. Validação de FK: ocorrencia_id
-    if dados.ocorrencia_id and not db.get(Ocorrencia, dados.ocorrencia_id):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Ocorrência vinculada não encontrada",
-        )
+    ocorrencia = None
+    if dados.ocorrencia_id:
+        ocorrencia = db.get(Ocorrencia, dados.ocorrencia_id)
+        if not ocorrencia:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Ocorrência vinculada não encontrada",
+            )
 
     # 3. Validação de FK: animal_id
     if dados.animal_id and not db.get(Animal, dados.animal_id):
@@ -79,6 +82,11 @@ def criar_tarefa(dados: TarefaCreate, db: Session = Depends(get_db)):
         )
 
     dados_dict = dados.model_dump()
+    # Se a tarefa foi vinculada a uma ocorrência e não veio com animal_id próprio,
+    # herda o animal já identificado naquela ocorrência (quando houver).
+    if ocorrencia and not dados_dict.get("animal_id"):
+        dados_dict["animal_id"] = ocorrencia.animal_id
+
     tarefa = Tarefa(**dados_dict)
     db.add(tarefa)
     db.commit()
