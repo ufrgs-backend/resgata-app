@@ -1,0 +1,3328 @@
+{
+  "info": {
+    "_postman_id": "f9e92b6d-fa29-41cf-9955-fcb56c90c2b8",
+    "name": "RESGATA App - API Completa",
+    "description": "Collection de demonstração da API do RESGATA App (plataforma colaborativa de proteção animal) para apresentação da residência tecnológica UFRGS.\n\nComo usar:\n1. Rode a aplicação localmente (`uvicorn app.main:app --reload`).\n2. Confira a variável de collection `base_url` (padrão: http://127.0.0.1:8000).\n3. Rode as pastas em ordem (0 a 7), de cima para baixo dentro de cada pasta. Elas são encadeadas: cada request salva automaticamente em variáveis de collection (token, ids) os dados que os próximos requests precisam, via scripts na aba 'Tests'.\n4. Dá pra usar o botão 'Run collection' do Postman pra rodar tudo de uma vez e ver os testes (✅/❌) passando, ou ir clicando request por request durante a apresentação.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token_comum",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_voluntario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_ong",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_intruso",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_comum_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_voluntario_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_ong_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_intruso_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "animal_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foto_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ocorrencia_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ocorrencia_descartavel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tarefa_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tarefa_descartavel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "animal_adocao_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "anuncio_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "animal_descartavel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "anuncio_descartavel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "campanha_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "item_campanha_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "campanha_descartavel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "disponibilidade_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "disponibilidade_descartavel_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Sistema",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Confirma que a API e o banco estão no ar."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Autenticação e Usuários",
+      "item": [
+        {
+          "name": "Criar usuário comum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Lucia Velloso\",\n  \"email\": \"lucia@teste.com\",\n  \"senha\": \"senha123\",\n  \"tipo_perfil\": \"comum\",\n  \"telefone\": \"51999990000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"usuario_comum_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar usuário voluntário",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Voluntário Teste\",\n  \"email\": \"voluntario@teste.com\",\n  \"senha\": \"senha123\",\n  \"tipo_perfil\": \"voluntario\",\n  \"telefone\": \"51988880000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"usuario_voluntario_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar usuário ONG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"ONG Patas Amigas\",\n  \"email\": \"ong@teste.com\",\n  \"senha\": \"senha123\",\n  \"tipo_perfil\": \"ong\",\n  \"telefone\": \"51977770000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"usuario_ong_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar usuário sem vínculo (para demos de 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Usuário Sem Vínculo\",\n  \"email\": \"semvinculo@teste.com\",\n  \"senha\": \"senha123\",\n  \"tipo_perfil\": \"comum\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"usuario_intruso_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - usuário comum",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "lucia@teste.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "senha123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login retorna 200 e um token\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"token_comum\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - voluntário",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "voluntario@teste.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "senha123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"token_voluntario\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - ONG",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "ong@teste.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "senha123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"token_ong\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - usuário sem vínculo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "semvinculo@teste.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "senha123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"token_intruso\", data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar usuários sem token (demo 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (401 sem token)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar usuários (🔒)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter usuário por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_comum_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_comum_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar usuário (nome/telefone)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{usuario_comum_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_comum_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Lucia Velloso Silva\",\n  \"telefone\": \"51999991111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Animais",
+      "item": [
+        {
+          "name": "Criar animal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_comum_id}}\",\n  \"especie\": \"Cachorro\",\n  \"nome\": \"Rex\",\n  \"raca\": \"SRD\",\n  \"genero\": \"Macho\",\n  \"porte\": \"medio\",\n  \"idade_aprox\": \"2 anos\",\n  \"vacinado\": true,\n  \"castrado\": false,\n  \"descricao\": \"Encontrado na Cidade Baixa, muito dócil.\",\n  \"fotos\": [\n    \"https://picsum.photos/seed/rex1/400\",\n    \"https://picsum.photos/seed/rex2/400\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"animal_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar animais (filtros)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais?especie=Cachorro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais"
+              ],
+              "query": [
+                {
+                  "key": "especie",
+                  "value": "Cachorro"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter animal por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais/{{animal_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais",
+                "{{animal_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar animal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais/{{animal_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais",
+                "{{animal_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Já castrado e vacinado, pronto para adoção futura.\",\n  \"castrado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adicionar foto avulsa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais/{{animal_id}}/fotos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais",
+                "{{animal_id}}",
+                "fotos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foto_url\": \"https://picsum.photos/seed/rex3/400\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"foto_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Substituir URL de uma foto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais/{{animal_id}}/fotos/{{foto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais",
+                "{{animal_id}}",
+                "fotos",
+                "{{foto_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"foto_url\": \"https://picsum.photos/seed/rex3-nova/400\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover foto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais/{{animal_id}}/fotos/{{foto_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais",
+                "{{animal_id}}",
+                "fotos",
+                "{{foto_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Ocorrências (perdido/encontrado/resgate)",
+      "item": [
+        {
+          "name": "Criar ocorrência (resgate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_comum_id}}\",\n  \"tipo\": \"resgate\",\n  \"localizacao_texto\": \"Cidade Baixa, Porto Alegre - RS\",\n  \"animal_id\": \"{{animal_id}}\",\n  \"latitude\": -30.0346,\n  \"longitude\": -51.2177\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"ocorrencia_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar ocorrências",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar ocorrências por raio (mapa)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias?lat=-30.0346&lng=-51.2177&raio_km=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "-30.0346"
+                },
+                {
+                  "key": "lng",
+                  "value": "-51.2177"
+                },
+                {
+                  "key": "raio_km",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Demonstra o filtro geográfico (Haversine) usado pelo mapa."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter ocorrência por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias/{{ocorrencia_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias",
+                "{{ocorrencia_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar ocorrência",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias/{{ocorrencia_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias",
+                "{{ocorrencia_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"localizacao_texto\": \"Cidade Baixa, próximo ao Parcão - Porto Alegre - RS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status: pendente -> em_atendimento (válido)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias/{{ocorrencia_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias",
+                "{{ocorrencia_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"em_atendimento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status: em_atendimento -> pendente (demo 409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias/{{ocorrencia_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias",
+                "{{ocorrencia_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pendente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (409 transição inválida)\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar ocorrência descartável (para demo de soft delete)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_comum_id}}\",\n  \"tipo\": \"perdido\",\n  \"localizacao_texto\": \"Bairro Bomfim, Porto Alegre - RS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"ocorrencia_descartavel_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar ocorrência (soft delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/ocorrencias/{{ocorrencia_descartavel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ocorrencias",
+                "{{ocorrencia_descartavel_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Tarefas de cuidado",
+      "item": [
+        {
+          "name": "Criar tarefa vinculada à ocorrência",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ocorrencia_id\": \"{{ocorrencia_id}}\",\n  \"titulo\": \"Levar ao veterinário para avaliação\",\n  \"descricao\": \"Animal resgatado precisa de checkup geral\",\n  \"prioridade\": \"alta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tarefa criada sem responsável (201)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"tarefa_id\", data.id);",
+                  "pm.test(\"Nasce sem responsável\", function () { pm.expect(data.responsavel_id).to.be.null; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar tarefas (filtros)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas?prioridade=alta",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas"
+              ],
+              "query": [
+                {
+                  "key": "prioridade",
+                  "value": "alta"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar tarefas atrasadas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas?atrasadas=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas"
+              ],
+              "query": [
+                {
+                  "key": "atrasadas",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter tarefa por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas/{{tarefa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas",
+                "{{tarefa_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voluntário se autoatribui à tarefa em aberto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas/{{tarefa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas",
+                "{{tarefa_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"responsavel_id\": \"{{usuario_voluntario_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Demonstra a regra de negócio: qualquer usuário pode 'pegar' uma tarefa que ainda não tem responsável."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Autoatribuição aceita (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Responsável conclui a tarefa",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas/{{tarefa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas",
+                "{{tarefa_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"concluida\",\n  \"descricao\": \"Checkup realizado, animal saudável.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuário sem vínculo tenta alterar a tarefa (demo 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_intruso}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas/{{tarefa_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas",
+                "{{tarefa_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"pendente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (403, não é responsável nem dono do caso)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar tarefa descartável (para demo de remoção)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ocorrencia_id\": \"{{ocorrencia_id}}\",\n  \"titulo\": \"Tarefa temporária\",\n  \"prioridade\": \"baixa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"tarefa_descartavel_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover tarefa",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tarefas/{{tarefa_descartavel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tarefas",
+                "{{tarefa_descartavel_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Adoção responsável",
+      "item": [
+        {
+          "name": "Criar animal da ONG (para adoção)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_ong_id}}\",\n  \"especie\": \"Gato\",\n  \"nome\": \"Mia\",\n  \"genero\": \"Femea\",\n  \"porte\": \"pequeno\",\n  \"vacinado\": true,\n  \"castrado\": true,\n  \"descricao\": \"Gata dócil, adora colo.\",\n  \"fotos\": [\n    \"https://picsum.photos/seed/mia1/400\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"animal_adocao_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publicar anúncio de adoção",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animal_id\": \"{{animal_adocao_id}}\",\n  \"responsavel_id\": \"{{usuario_ong_id}}\",\n  \"criterios_adocao\": \"Residência com tela de proteção nas janelas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"anuncio_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuário comum tenta publicar anúncio (demo 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animal_id\": \"{{animal_adocao_id}}\",\n  \"responsavel_id\": \"{{usuario_comum_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (403, exige perfil ong)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar anúncios de adoção",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter anúncio (detalhe com animal e fotos)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao/{{anuncio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao",
+                "{{anuncio_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar critérios do anúncio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao/{{anuncio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao",
+                "{{anuncio_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"criterios_adocao\": \"Residência com tela nas janelas e outros pets vacinados.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuário comum tenta editar anúncio de outra ong (demo 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao/{{anuncio_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao",
+                "{{anuncio_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"criterios_adocao\": \"Tentativa indevida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (403, não é a ong responsável)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status: disponivel -> adotado (válido)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao/{{anuncio_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao",
+                "{{anuncio_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"adotado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status: adotado -> disponivel (demo 409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao/{{anuncio_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao",
+                "{{anuncio_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"disponivel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (409 transição inválida)\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar animal e anúncio descartáveis (para demo de remoção)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/animais",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "animais"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_ong_id}}\",\n  \"especie\": \"Outros\",\n  \"nome\": \"Bolinha\",\n  \"fotos\": [\n    \"https://picsum.photos/seed/bolinha/400\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"animal_descartavel_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publicar anúncio descartável",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"animal_id\": \"{{animal_descartavel_id}}\",\n  \"responsavel_id\": \"{{usuario_ong_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"anuncio_descartavel_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover anúncio (soft delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ong}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/adocao/{{anuncio_descartavel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "adocao",
+                "{{anuncio_descartavel_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Campanhas de doação",
+      "item": [
+        {
+          "name": "Criar campanha com itens",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_comum_id}}\",\n  \"titulo\": \"Ração para o abrigo\",\n  \"descricao\": \"Campanha para comprar ração e areia sanitária para 30 animais.\",\n  \"meta_arrecadacao\": \"1500.00\",\n  \"itens\": [\n    {\n      \"nome_item\": \"Ração 15kg\"\n    },\n    {\n      \"nome_item\": \"Areia sanitária\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"campanha_id\", data.id);",
+                  "pm.collectionVariables.set(\"item_campanha_id\", data.itens[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar campanhas (filtro status=aberta)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas?status=aberta",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "aberta"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter campanha por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar valor arrecadado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_arrecadado\": \"350.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adicionar item à campanha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}/itens",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}",
+                "itens"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome_item\": \"Cobertores\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar item como atendido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}/itens/{{item_campanha_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}",
+                "itens",
+                "{{item_campanha_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_item\": \"atendido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Voluntário tenta editar campanha de outro (demo 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor_arrecadado\": \"9999.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (403, não é o dono nem ong)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status: aberta -> concluida (válido)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"concluida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Status: concluida -> aberta (demo 409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"aberta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (409 transição inválida)\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar campanha descartável (para demo de remoção)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_comum_id}}\",\n  \"titulo\": \"Campanha temporária\",\n  \"descricao\": \"Só para demonstrar o DELETE.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"campanha_descartavel_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover campanha",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/campanhas/{{campanha_descartavel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "campanhas",
+                "{{campanha_descartavel_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Voluntariado",
+      "item": [
+        {
+          "name": "Cadastrar disponibilidade de voluntário",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_voluntario_id}}\",\n  \"tipo_ajuda\": \"Transporte\",\n  \"regiao_atuacao\": \"Zona Sul - Porto Alegre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"disponibilidade_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar disponibilidades (filtros)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios?tipo_ajuda=Transporte",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios"
+              ],
+              "query": [
+                {
+                  "key": "tipo_ajuda",
+                  "value": "Transporte"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter disponibilidade por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios/{{disponibilidade_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios",
+                "{{disponibilidade_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar disponibilidade (ex.: indisponível)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios/{{disponibilidade_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios",
+                "{{disponibilidade_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_disponibilidade\": \"indisponivel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuário comum tenta editar disponibilidade de outro (demo 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comum}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios/{{disponibilidade_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios",
+                "{{disponibilidade_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_disponibilidade\": \"disponivel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bloqueado corretamente (403, não é o próprio voluntário)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar disponibilidade descartável (para demo de remoção)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_voluntario_id}}\",\n  \"tipo_ajuda\": \"Lar temporário\",\n  \"regiao_atuacao\": \"Zona Norte - Porto Alegre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set(\"disponibilidade_descartavel_id\", data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover disponibilidade",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_voluntario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/voluntarios/{{disponibilidade_descartavel_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "voluntarios",
+                "{{disponibilidade_descartavel_id}}"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status é 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
